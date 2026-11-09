@@ -17,6 +17,7 @@ Singleton {
     property bool wifi: true
     property bool ethernet: false
     property bool vpn: false
+    property list<string> vpnNames: [] // e.g. ["Tailscale"]
     property bool internetReachable: true
     onInternetReachableChanged: updateConnectionType.startCheck()
 
@@ -183,12 +184,26 @@ Singleton {
         }
     }
 
+    // Known VPN clients, matched on interface or connection name. Others show their connection name
+    readonly property var knownVpns: [
+        { pattern: /tailscale/, label: "Tailscale" },
+        { pattern: /nordlynx|nordtun|nordvpn/, label: "NordVPN" },
+        { pattern: /mullvad/, label: "Mullvad" },
+        { pattern: /proton/, label: "Proton VPN" },
+        { pattern: /^zt[0-9a-z]{8}$/, label: "ZeroTier" },
+    ]
+    function vpnLabel(conn): string {
+        const known = knownVpns.find(k => k.pattern.test(conn.device) || k.pattern.test(conn.name.toLowerCase()));
+        return known?.label ?? (conn.name || conn.device);
+    }
+
     Process {
         id: updateConnectionType
         property string buffer
         property bool pending: false
-        // Device lines, then "vpn:1" or "vpn:0". A tun/tap device only counts with a global address
-        command: ["sh", "-c", "set -f; nmcli -t -f TYPE,STATE d status; vpn=0; for c in $(nmcli -t -f TYPE,DEVICE c show --active); do case \"${c%%:*}\" in vpn|wireguard) vpn=1;; tun|tap) ip -o addr show dev \"${c#*:}\" scope global 2>/dev/null | grep -q . && vpn=1;; esac; done; echo vpn:$vpn"]
+        // Device lines, then a "vpn-conn:TYPE:DEVICE:NAME" line per active VPN.
+        // A tun/tap device only counts with a global address
+        command: ["sh", "-c", "nmcli -t -f TYPE,STATE d status; nmcli -t -f TYPE,DEVICE,NAME c show --active | while IFS=: read -r type dev name; do case \"$type\" in vpn|wireguard) ;; tun|tap) ip -o addr show dev \"$dev\" scope global 2>/dev/null | grep -q . || continue;; *) continue;; esac; printf 'vpn-conn:%s:%s:%s\\n' \"$type\" \"$dev\" \"$name\"; done"]
         running: true
         function startCheck() {
             if (running) { // Re-run once this one ends, so the last event of a burst isn't missed
@@ -205,11 +220,22 @@ Singleton {
         }
         onExited: (exitCode, exitStatus) => {
             const lines = updateConnectionType.buffer.trim().split('\n');
-            const hasVpn = lines.pop() === "vpn:1";
+            const vpnConns = lines.filter(l => l.startsWith("vpn-conn:")).map(l => {
+                const [, type, device, ...name] = l.split(":");
+                return { type, device, name: name.join(":").replace(/\\(.)/g, "$1") }; // nmcli escapes ':' and '\'
+            });
+            // A NetworkManager VPN plugin connection also brings up a tun device that shows up as its
+            // own connection named after the device, so leave that one out
+            const hasPluginVpn = vpnConns.some(c => c.type === "vpn");
+            const vpnLabels = vpnConns
+                .filter(c => !(hasPluginVpn && ["tun", "tap"].includes(c.type) && root.vpnLabel(c) === c.device))
+                .map(c => root.vpnLabel(c));
+            root.vpnNames = [...new Set(vpnLabels)];
+            const hasVpn = vpnConns.length > 0;
             let hasEthernet = false;
             let hasWifi = false;
             let wifiStatus = "disconnected";
-            lines.forEach(line => {
+            lines.filter(l => !l.startsWith("vpn-conn:")).forEach(line => {
                 if (line.includes("ethernet") && line.includes("connected"))
                     hasEthernet = true;
                 else if (line.includes("wifi:")) {

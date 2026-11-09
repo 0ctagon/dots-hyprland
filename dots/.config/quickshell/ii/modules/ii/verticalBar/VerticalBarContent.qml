@@ -293,6 +293,17 @@ Item { // Bar content region
                             baseIconSize: networkSymbol.iconSize
                             color: rightSidebarButton.colText
                         }
+
+                        MouseArea { // Hover only: clicks go through to the sidebar button
+                            id: networkHoverArea
+                            anchors.fill: parent
+                            hoverEnabled: !Config.options.bar.tooltips.clickToShow
+                            acceptedButtons: Qt.NoButton
+                        }
+
+                        Bar.NetworkPopup {
+                            hoverTarget: networkHoverArea
+                        }
                     }
                     MaterialSymbol {
                         Layout.topMargin: indicatorsColumnLayout.realSpacing

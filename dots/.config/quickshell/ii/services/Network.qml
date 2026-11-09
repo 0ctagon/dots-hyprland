@@ -173,15 +173,30 @@ Singleton {
         }
     }
 
+    // Tunnel daemons like tailscaled keep their tun device "connected" while the tunnel is down,
+    // and taking it down only drops addresses, which nmcli monitor doesn't report
+    Process {
+        running: true
+        command: ["ip", "-o", "monitor", "address"]
+        stdout: SplitParser {
+            onRead: updateConnectionType.startCheck()
+        }
+    }
+
     Process {
         id: updateConnectionType
         property string buffer
-        // Device lines, then a line of comma-joined active connection types (for VPN detection)
-        command: ["sh", "-c", "nmcli -t -f TYPE,STATE d status && { printf 'active-types:'; nmcli -t -f TYPE c show --active | paste -sd, -; }"]
+        property bool pending: false
+        // Device lines, then "vpn:1" or "vpn:0". A tun/tap device only counts with a global address
+        command: ["sh", "-c", "set -f; nmcli -t -f TYPE,STATE d status; vpn=0; for c in $(nmcli -t -f TYPE,DEVICE c show --active); do case \"${c%%:*}\" in vpn|wireguard) vpn=1;; tun|tap) ip -o addr show dev \"${c#*:}\" scope global 2>/dev/null | grep -q . && vpn=1;; esac; done; echo vpn:$vpn"]
         running: true
         function startCheck() {
+            if (running) { // Re-run once this one ends, so the last event of a burst isn't missed
+                pending = true;
+                return;
+            }
             buffer = "";
-            updateConnectionType.running = true;
+            running = true;
         }
         stdout: SplitParser {
             onRead: data => {
@@ -190,8 +205,7 @@ Singleton {
         }
         onExited: (exitCode, exitStatus) => {
             const lines = updateConnectionType.buffer.trim().split('\n');
-            const activeTypes = lines.pop().replace("active-types:", "").split(',');
-            const hasVpn = activeTypes.some(t => ["vpn", "wireguard", "tun", "tap"].includes(t));
+            const hasVpn = lines.pop() === "vpn:1";
             let hasEthernet = false;
             let hasWifi = false;
             let wifiStatus = "disconnected";
@@ -223,6 +237,10 @@ Singleton {
             root.ethernet = hasEthernet;
             root.wifi = hasWifi;
             root.vpn = hasVpn;
+            if (pending) {
+                pending = false;
+                startCheck();
+            }
         }
     }
 

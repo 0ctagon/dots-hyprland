@@ -29,5 +29,28 @@ StyledPopup {
             label: Translation.tr("VPN:")
             value: Network.vpnNames.join(", ")
         }
+
+        StyledPopupValueRow {
+            visible: NetworkUsage.available
+            icon: "settings_ethernet"
+            label: Translation.tr("Interface:")
+            value: NetworkUsage.interfaceName
+        }
+
+        StyledPopupValueRow {
+            visible: NetworkUsage.signalDbm !== 0
+            icon: "network_wifi"
+            label: Translation.tr("Signal:")
+            value: `${NetworkUsage.signalDbm} dBm`
+        }
+
+        StyledPopupValueRow {
+            visible: NetworkUsage.linkRxBitrate > 0
+            icon: "speed"
+            label: Translation.tr("Link:")
+            value: NetworkUsage.linkRxBitrate === NetworkUsage.linkTxBitrate
+                ? NetworkUsage.formatBitrate(NetworkUsage.linkRxBitrate)
+                : `↓${NetworkUsage.formatBitrate(NetworkUsage.linkRxBitrate)} ↑${NetworkUsage.formatBitrate(NetworkUsage.linkTxBitrate)}`
+        }
     }
 }

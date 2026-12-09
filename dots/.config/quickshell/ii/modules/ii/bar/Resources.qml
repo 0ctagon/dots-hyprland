@@ -45,6 +45,11 @@ MouseArea {
             warningThreshold: Config.options.bar.resources.swapWarningThreshold
         }
 
+        NetworkResource {
+            shown: Config.options.bar.resources.showNetwork
+            Layout.leftMargin: shown ? 1 : 0
+        }
+
     }
 
     ResourcesPopup {

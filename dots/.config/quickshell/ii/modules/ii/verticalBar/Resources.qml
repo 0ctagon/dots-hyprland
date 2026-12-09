@@ -37,6 +37,13 @@ MouseArea {
             warningThreshold: Config.options.bar.resources.cpuWarningThreshold
         }
 
+        Resource {
+            visible: Config.options.bar.resources.showNetwork
+            Layout.alignment: Qt.AlignHCenter
+            iconName: NetworkUsage.available ? "import_export" : "signal_disconnected"
+            percentage: NetworkUsage.usagePercentage
+        }
+
     }
 
     Bar.ResourcesPopup {

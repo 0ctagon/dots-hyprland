@@ -91,5 +91,39 @@ StyledPopup {
                 }
             }
         }
+
+        Column {
+            visible: Config.options.bar.resources.showNetwork
+            anchors.top: parent.top
+            spacing: 8
+
+            StyledPopupHeaderRow {
+                icon: "import_export"
+                label: Translation.tr("Network")
+            }
+            Column {
+                spacing: 4
+                StyledPopupValueRow {
+                    icon: "arrow_downward"
+                    label: Translation.tr("Download:")
+                    value: NetworkUsage.formatSpeed(NetworkUsage.downloadSpeed)
+                }
+                StyledPopupValueRow {
+                    icon: "arrow_upward"
+                    label: Translation.tr("Upload:")
+                    value: NetworkUsage.formatSpeed(NetworkUsage.uploadSpeed)
+                }
+                StyledPopupValueRow {
+                    icon: "download"
+                    label: Translation.tr("Received:")
+                    value: NetworkUsage.formatBytes(NetworkUsage.totalReceived)
+                }
+                StyledPopupValueRow {
+                    icon: "upload"
+                    label: Translation.tr("Sent:")
+                    value: NetworkUsage.formatBytes(NetworkUsage.totalSent)
+                }
+            }
+        }
     }
 }

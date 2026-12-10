@@ -36,7 +36,7 @@ MouseArea {
         }
 
         Resource {
-            iconName: "swap_horiz"
+            iconName: "memory_alt"
             percentage: ResourceUsage.swapUsedPercentage
             shown: (Config.options.bar.resources.alwaysShowSwap && percentage >= 0) ||
                 (MprisController.activePlayer?.trackTitle == null) ||

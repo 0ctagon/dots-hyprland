@@ -7,7 +7,6 @@ import QtQuick.Layouts
 // Like Resource, but the text shows download/upload speed stacked instead of a percentage
 Item {
     id: root
-    property string iconName: "import_export"
     property bool shown: true
     clip: true
     visible: width > 0 && height > 0
@@ -70,13 +69,22 @@ Item {
                 width: resourceCircProg.implicitSize
                 height: resourceCircProg.implicitSize
 
+                // sync_alt turned upright and mirrored: download arrow first, like the text
                 MaterialSymbol {
+                    id: networkSymbol
                     anchors.centerIn: parent
                     font.weight: Font.DemiBold
                     fill: 1
-                    text: NetworkUsage.available ? root.iconName : "signal_disconnected"
+                    text: NetworkUsage.available ? "sync_alt" : "signal_disconnected"
                     iconSize: Appearance.font.pixelSize.normal
                     color: Appearance.m3colors.m3onSecondaryContainer
+                    renderType: Text.QtRendering // Native rendering gets jagged when rotated
+                    rotation: NetworkUsage.available ? 90 : 0
+                    transform: Scale {
+                        origin.x: networkSymbol.width / 2
+                        origin.y: networkSymbol.height / 2
+                        xScale: NetworkUsage.available ? -1 : 1
+                    }
                 }
             }
         }

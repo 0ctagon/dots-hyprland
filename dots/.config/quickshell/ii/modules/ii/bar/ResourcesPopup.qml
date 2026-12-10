@@ -69,7 +69,7 @@ StyledPopup {
             spacing: 8
 
             StyledPopupHeaderRow {
-                icon: "swap_horiz"
+                icon: "memory_alt"
                 label: "Swap"
             }
             Column {

@@ -249,21 +249,20 @@ Item { // Bar content region
                 RowLayout {
                     id: indicatorsRowLayout
                     anchors.centerIn: parent
-                    property real realSpacing: 15
-                    property real realSpacing2: 10
+                    property real realSpacing: 11 // Visual gap between circles
                     spacing: 0
 
                     // Info widgets, in visual (left-to-right) order
                     Resources {
                         alwaysShowAllResources: root.useShortenedForm === 2
                         Layout.fillWidth: root.useShortenedForm === 2
-                        Layout.rightMargin: indicatorsRowLayout.realSpacing2
+                        Layout.rightMargin: indicatorsRowLayout.realSpacing - 4 // Minus its own margin
                     }
 
                     BatteryIndicator {
                         visible: (root.useShortenedForm < 2 && Battery.available)
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.rightMargin: indicatorsRowLayout.realSpacing2
+                        Layout.rightMargin: indicatorsRowLayout.realSpacing - 7 // Minus util buttons' padding
                     }
 
                     BarGroup {
@@ -278,13 +277,13 @@ Item { // Bar content region
 
                     SysTrayCollapsed {
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.leftMargin: 5
+                        Layout.leftMargin: indicatorsRowLayout.realSpacing - 9 // Minus both buttons' padding
                     }
 
                     MediaCollapsed {
                         Layout.alignment: Qt.AlignVCenter
-                        Layout.leftMargin: indicatorsRowLayout.realSpacing2
-                        Layout.rightMargin: indicatorsRowLayout.realSpacing2
+                        Layout.leftMargin: indicatorsRowLayout.realSpacing - 4 // Minus both buttons' padding
+                        Layout.rightMargin: indicatorsRowLayout.realSpacing - 2
                     }
 
                     Revealer {
@@ -294,10 +293,9 @@ Item { // Bar content region
                         Behavior on Layout.rightMargin {
                             animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                         }
-                        MaterialSymbol {
-                            text: "volume_off"
-                            iconSize: Appearance.font.pixelSize.larger
-                            color: rightSidebarButton.colText
+                        BarCircle {
+                            icon: "volume_off"
+                            value: 0
                         }
                     }
                     Revealer {
@@ -307,10 +305,9 @@ Item { // Bar content region
                         Behavior on Layout.rightMargin {
                             animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
                         }
-                        MaterialSymbol {
-                            text: "mic_off"
-                            iconSize: Appearance.font.pixelSize.larger
-                            color: rightSidebarButton.colText
+                        BarCircle {
+                            icon: "mic_off"
+                            value: 0
                         }
                     }
                     HyprlandXkbIndicator {
@@ -318,32 +315,30 @@ Item { // Bar content region
                         Layout.rightMargin: indicatorsRowLayout.realSpacing
                         color: rightSidebarButton.colText
                     }
-                    MaterialSymbol {
+                    BarCircle {
                         Layout.rightMargin: indicatorsRowLayout.realSpacing
                         visible: BluetoothStatus.available
-                        text: BluetoothStatus.connected ? "bluetooth_connected" : BluetoothStatus.enabled ? "bluetooth" : "bluetooth_disabled"
-                        iconSize: Appearance.font.pixelSize.larger
-                        color: rightSidebarButton.colText
+                        value: BluetoothStatus.enabled ? 1 : 0
+                        icon: BluetoothStatus.connected ? "bluetooth_connected" : BluetoothStatus.enabled ? "bluetooth" : "bluetooth_disabled"
                     }
                     Item {
                         Layout.alignment: Qt.AlignVCenter
-                        implicitWidth: networkSymbol.implicitWidth
-                        implicitHeight: networkSymbol.implicitHeight
+                        implicitWidth: networkCircle.implicitWidth
+                        implicitHeight: networkCircle.implicitHeight
 
-                        MaterialSymbol {
-                            id: networkSymbol
+                        BarCircle {
+                            id: networkCircle
                             anchors.centerIn: parent
-                            text: Network.materialSymbol
-                            iconSize: Appearance.font.pixelSize.larger
-                            color: rightSidebarButton.colText
+                            icon: Network.materialSymbol
+                            value: (Network.ethernet || Network.wifiEnabled) ? 1 : 0
                         }
 
                         VpnBadge {
-                            anchors.right: networkSymbol.right
-                            anchors.bottom: networkSymbol.bottom
+                            anchors.right: networkCircle.right
+                            anchors.bottom: networkCircle.bottom
                             anchors.rightMargin: -6
-                            anchors.bottomMargin: Math.round(networkSymbol.iconSize * 0.05)
-                            baseIconSize: networkSymbol.iconSize
+                            anchors.bottomMargin: -3
+                            baseIconSize: Appearance.font.pixelSize.normal
                             color: rightSidebarButton.colText
                         }
 
@@ -363,8 +358,8 @@ Item { // Bar content region
                         showDate: (Config.options.bar.verbose && root.useShortenedForm < 2)
                         Layout.alignment: Qt.AlignVCenter
                         Layout.fillWidth: true
-                        Layout.leftMargin: 20
-            }
+                        Layout.leftMargin: indicatorsRowLayout.realSpacing
+                    }
 
                 }
             }

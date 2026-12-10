@@ -29,7 +29,7 @@ StyledOverlayWidget {
             "maxAvailableString": ResourceUsage.maxAvailableMemoryString
         },
         {
-            "icon": "memory_alt",
+            "icon": "swap_horizontal_circle",
             "name": Translation.tr("Swap"),
             "history": ResourceUsage.swapUsageHistory,
             "maxAvailableString": ResourceUsage.maxAvailableSwapString

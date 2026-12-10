@@ -31,13 +31,19 @@ RippleButton { // Single media button that reveals the media controls in a popup
     colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
     colRippleToggled: Appearance.colors.colSecondaryContainerActive
 
-    contentItem: MaterialSymbol {
-        anchors.centerIn: parent
-        iconSize: Appearance.font.pixelSize.larger
-        fill: root.playing ? 1 : 0
-        text: !root.activePlayer ? "music_off" : root.playing ? "graphic_eq" : "music_note"
-        horizontalAlignment: Text.AlignHCenter
-        color: root.toggled ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer0
+    contentItem: Item {
+        BarCircle { // Fills up with the track
+            anchors.centerIn: parent
+            icon: !root.activePlayer ? "music_off" : root.playing ? "graphic_eq" : "music_note"
+            value: root.activePlayer?.length > 0 ? Math.min(1, root.activePlayer.position / root.activePlayer.length) : 0
+        }
+    }
+
+    Timer { // Position doesn't update on its own
+        running: root.playing
+        interval: Config.options.resources.updateInterval
+        repeat: true
+        onTriggered: root.activePlayer.positionChanged()
     }
 
     onPopupOpenChanged: {

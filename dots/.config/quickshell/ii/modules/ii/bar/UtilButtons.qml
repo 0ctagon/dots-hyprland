@@ -26,12 +26,14 @@ Item {
             sourceComponent: CircleUtilButton {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: Quickshell.execDetached(["qs", "-p", Quickshell.shellPath(""), "ipc", "call", "region", "screenshot"]);
-                MaterialSymbol {
-                    horizontalAlignment: Qt.AlignHCenter
-                    fill: 1
-                    text: "screenshot_region"
-                    iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                Item {
+                    implicitWidth: utilCircle.implicitWidth
+                    implicitHeight: utilCircle.implicitHeight
+                    BarCircle {
+                        id: utilCircle
+                        anchors.centerIn: parent
+                        icon: "screenshot_region"
+                    }
                 }
             }
         }
@@ -42,12 +44,14 @@ Item {
             sourceComponent: CircleUtilButton {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: Quickshell.execDetached([Directories.recordScriptPath])
-                MaterialSymbol {
-                    horizontalAlignment: Qt.AlignHCenter
-                    fill: 1
-                    text: "videocam"
-                    iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                Item {
+                    implicitWidth: utilCircle.implicitWidth
+                    implicitHeight: utilCircle.implicitHeight
+                    BarCircle {
+                        id: utilCircle
+                        anchors.centerIn: parent
+                        icon: "videocam"
+                    }
                 }
             }
         }
@@ -58,12 +62,14 @@ Item {
             sourceComponent: CircleUtilButton {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: Quickshell.execDetached(["hyprpicker", "-a"])
-                MaterialSymbol {
-                    horizontalAlignment: Qt.AlignHCenter
-                    fill: 1
-                    text: "colorize"
-                    iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                Item {
+                    implicitWidth: utilCircle.implicitWidth
+                    implicitHeight: utilCircle.implicitHeight
+                    BarCircle {
+                        id: utilCircle
+                        anchors.centerIn: parent
+                        icon: "colorize"
+                    }
                 }
             }
         }
@@ -74,12 +80,15 @@ Item {
             sourceComponent: CircleUtilButton {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: GlobalStates.oskOpen = !GlobalStates.oskOpen
-                MaterialSymbol {
-                    horizontalAlignment: Qt.AlignHCenter
-                    fill: 0
-                    text: "keyboard"
-                    iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                Item {
+                    implicitWidth: utilCircle.implicitWidth
+                    implicitHeight: utilCircle.implicitHeight
+                    BarCircle {
+                        id: utilCircle
+                        anchors.centerIn: parent
+                        icon: "keyboard"
+                        value: GlobalStates.oskOpen ? 1 : 0
+                    }
                 }
             }
         }
@@ -90,12 +99,15 @@ Item {
             sourceComponent: CircleUtilButton {
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: Quickshell.execDetached(["wpctl", "set-mute", "@DEFAULT_SOURCE@", "toggle"])
-                MaterialSymbol {
-                    horizontalAlignment: Qt.AlignHCenter
-                    fill: 0
-                    text: Pipewire.defaultAudioSource?.audio?.muted ? "mic_off" : "mic"
-                    iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                Item {
+                    implicitWidth: utilCircle.implicitWidth
+                    implicitHeight: utilCircle.implicitHeight
+                    BarCircle {
+                        id: utilCircle
+                        anchors.centerIn: parent
+                        icon: Pipewire.defaultAudioSource?.audio?.muted ? "mic_off" : "mic"
+                        value: Pipewire.defaultAudioSource?.audio?.muted ? 0 : 1
+                    }
                 }
             }
         }
@@ -112,12 +124,14 @@ Item {
                         Quickshell.execDetached(["bash", "-c", `${Directories.wallpaperSwitchScriptPath} --mode dark --noswitch`])
                     }
                 }
-                MaterialSymbol {
-                    horizontalAlignment: Qt.AlignHCenter
-                    fill: 0
-                    text: Appearance.m3colors.darkmode ? "light_mode" : "dark_mode"
-                    iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
+                Item {
+                    implicitWidth: utilCircle.implicitWidth
+                    implicitHeight: utilCircle.implicitHeight
+                    BarCircle {
+                        id: utilCircle
+                        anchors.centerIn: parent
+                        icon: Appearance.m3colors.darkmode ? "light_mode" : "dark_mode"
+                    }
                 }
             }
         }
@@ -141,16 +155,23 @@ Item {
                         PowerProfiles.profile = PowerProfiles.profile == PowerProfile.Balanced ? PowerProfile.PowerSaver : PowerProfile.Balanced
                     }
                 }
-                MaterialSymbol {
-                    horizontalAlignment: Qt.AlignHCenter
-                    fill: 0
-                    text: switch(PowerProfiles.profile) {
-                        case PowerProfile.PowerSaver: return "energy_savings_leaf"
-                        case PowerProfile.Balanced: return "airwave"
-                        case PowerProfile.Performance: return "local_fire_department"
+                Item {
+                    implicitWidth: utilCircle.implicitWidth
+                    implicitHeight: utilCircle.implicitHeight
+                    BarCircle {
+                        id: utilCircle
+                        anchors.centerIn: parent
+                        icon: switch(PowerProfiles.profile) {
+                            case PowerProfile.PowerSaver: return "energy_savings_leaf"
+                            case PowerProfile.Balanced: return "airwave"
+                            case PowerProfile.Performance: return "local_fire_department"
+                        }
+                        color: switch(PowerProfiles.profile) {
+                            case PowerProfile.PowerSaver: return "#a5e8a0"
+                            case PowerProfile.Performance: return "#ffa59b"
+                            default: return Appearance.colors.colOnSecondaryContainer
+                        }
                     }
-                    iconSize: Appearance.font.pixelSize.large
-                    color: Appearance.colors.colOnLayer2
                 }
             }
         }

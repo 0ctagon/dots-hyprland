@@ -26,12 +26,11 @@ RippleButton { // Single tray button that reveals all tray items in a popup
     colBackgroundToggledHover: Appearance.colors.colSecondaryContainerHover
     colRippleToggled: Appearance.colors.colSecondaryContainerActive
 
-    contentItem: MaterialSymbol {
-        anchors.centerIn: parent
-        iconSize: Appearance.font.pixelSize.larger
-        text: "widgets"
-        horizontalAlignment: Text.AlignHCenter
-        color: root.toggled ? Appearance.colors.colOnSecondaryContainer : Appearance.colors.colOnLayer0
+    contentItem: Item {
+        BarCircle {
+            anchors.centerIn: parent
+            icon: "apps"
+        }
     }
 
     onPopupOpenChanged: {
@@ -94,7 +93,7 @@ RippleButton { // Single tray button that reveals all tray items in a popup
                 spacing: 14
 
                 StyledPopupHeaderRow {
-                    icon: "widgets"
+                    icon: "apps"
                     label: Translation.tr("System tray")
                 }
 

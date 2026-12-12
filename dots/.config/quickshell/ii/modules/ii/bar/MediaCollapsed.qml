@@ -20,7 +20,10 @@ RippleButton { // Single media button that reveals the media controls in a popup
     readonly property var meaningfulPlayers: MprisController.meaningfulPlayers
 
     toggled: root.popupOpen || root.hoverOpen
-    downAction: () => root.popupOpen = !root.popupOpen
+    downAction: () => { // Play / pause; hover already shows the popup
+        if (root.activePlayer?.canTogglePlaying) root.activePlayer.togglePlaying();
+    }
+    altAction: () => root.popupOpen = !root.popupOpen // Right click pins the popup
 
     implicitWidth: 24
     implicitHeight: 24

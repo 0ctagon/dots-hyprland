@@ -13,6 +13,42 @@
 </div>
 
 <div align="center">
+    <h2>• sp9 branch changes •</h2>
+    <h3></h3>
+</div>
+
+> [!NOTE]
+> This is the `sp9` branch, a fork tuned for a Surface Pro 9. The bar, the right sidebar, the overview and the session screen differ from upstream end-4. These changes were made with the help of Claude Opus. The rest of this README is upstream's.
+
+<div align="center">
+    <img src="assets/sp9/bar.png" alt="Bar">
+    <br><br>
+    <img src="assets/sp9/bar-right.png" alt="Bar, right side">
+</div>
+
+**Bar**: reorganized layout with round icons. Shows CPU, RAM, swap, network up/down speed (with a popup), battery with a charging icon, and VPN state on the Wi-Fi icon. The system tray and media controls collapse into single buttons, with a play/pause button on the music icon.
+
+<div align="center">
+    <img src="assets/sp9/sidebar-right.png" width="300" alt="Right sidebar with notepad">
+</div>
+
+**Right sidebar**: notepad widget with several pages, notifications, calendar. The Copilot key opens it.
+
+<div align="center">
+    <img src="assets/sp9/overview.png" alt="Overview with app shortcuts">
+</div>
+
+**Overview**: workspace grid plus a row of app shortcuts.
+
+<div align="center">
+    <img src="assets/sp9/session.png" width="500" alt="Session screen">
+</div>
+
+**Session screen**: restyled lock / logout / reboot / shutdown buttons.
+
+Also: notifications pop up in the top-right corner, hyprgrass touch gestures work, and Super key combos are fixed.
+
+<div align="center">
     <h2>• overview •</h2>
     <h3></h3>
 </div>

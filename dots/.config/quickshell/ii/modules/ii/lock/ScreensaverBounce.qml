@@ -1,18 +1,19 @@
 import QtQuick
-import qs.services
-import qs.modules.common
-import qs.modules.common.widgets
 
 /**
  * Screensaver effect: bongo cat bouncing off the screen edges.
  * The bounce box is the cat's own outline, so a corner hit lands flush.
  * Every wall hit slams the paws and draws red impact marks like the cat's own hit marks.
- * Corner hits (a few pixels of mercy) get a bigger burst and are counted.
+ * Corner hits (a few pixels of mercy) get a bigger burst, set off a rainbow celebration
+ * and leave a mark in that corner. The parent keeps which corners are marked, so they last
+ * the whole lock.
  */
 Item {
     id: root
 
     property real speed: 1
+    // Start in the middle and head straight for a random corner, to try the corner hit
+    property bool aimAtCorner: false
     // Right paw hits speed the cat up, left paw hits slow it down. pace is the target,
     // currentPace eases toward it so changes are smooth. Clamped, or the random walk drifts off
     property real pace: 1
@@ -30,7 +31,11 @@ Item {
     property real vx: 0
     property real vy: 0
 
-    property int corners: 0
+    // Corners hit so far ("tl", "tr", "bl", "br"), kept by the parent
+    property list<string> markedCorners: []
+    signal cornerHit(string corner)
+    // Screen shake after a corner hit, 1 to 0
+    property real shake: 0
 
     // Red of the hit marks in the bongo cat SVGs
     readonly property color accent: "#db3636"
@@ -43,12 +48,22 @@ Item {
     function place() {
         if (!fits)
             return;
+        placed = true;
+        if (aimAtCorner) {
+            px = maxX / 2;
+            py = maxY / 2;
+            const dx = Math.random() < 0.5 ? -maxX : maxX;
+            const dy = Math.random() < 0.5 ? -maxY : maxY;
+            const length = Math.hypot(dx, dy);
+            vx = dx / length;
+            vy = dy / length;
+            return;
+        }
         px = Math.random() * maxX;
         py = Math.random() * maxY;
         const angle = (30 + Math.random() * 30) * Math.PI / 180;
         vx = Math.cos(angle) * (Math.random() < 0.5 ? -1 : 1);
         vy = Math.sin(angle) * (Math.random() < 0.5 ? -1 : 1);
-        placed = true;
     }
 
     function step(dt) {
@@ -87,9 +102,11 @@ Item {
 
     function bounce(hitX, hitY) {
         cat.slam();
+        for (let i = 0; i < marks.count; i++)
+            marks.itemAt(i).pulse();
         const corner = hitX && hitY;
         if (corner)
-            corners++;
+            celebrate();
         const size = corner ? 1.6 : 1;
         const l = px, t = py, w = cat.width, h = cat.height;
 
@@ -119,6 +136,32 @@ Item {
         }
     }
 
+    function celebrate() {
+        // After the flip, velocity points away from the walls that were hit
+        const key = (vy > 0 ? "t" : "b") + (vx > 0 ? "l" : "r");
+        burstComponent.createObject(burstLayer, {
+            cornerX: vx > 0 ? 0 : width,
+            cornerY: vy > 0 ? 0 : height
+        });
+        shakeAnim.restart();
+        cornerHit(key);
+        marks.itemAt(["tl", "tr", "bl", "br"].indexOf(key)).celebrate();
+    }
+
+    transform: Translate {
+        x: root.shake * (Math.random() - 0.5) * 30
+        y: root.shake * (Math.random() - 0.5) * 30
+    }
+    NumberAnimation {
+        id: shakeAnim
+        target: root
+        property: "shake"
+        from: 1
+        to: 0
+        duration: 500
+        easing.type: Easing.OutQuad
+    }
+
     // A fan of three dashes starting along the wall (tangent) and turning toward the screen (normal)
     function spawnImpact(x, y, tangent, normal, size) {
         const turn = ((normal - tangent + 540) % 360) - 180 > 0 ? 1 : -1;
@@ -133,6 +176,17 @@ Item {
     FrameAnimation {
         running: root.visible
         onTriggered: root.step(frameTime)
+    }
+
+    Repeater {
+        id: marks
+        model: ["tl", "tr", "bl", "br"]
+        delegate: ScreensaverCornerMark {
+            required property string modelData
+            corner: modelData
+            restColor: root.accent
+            lit: root.markedCorners.includes(modelData)
+        }
     }
 
     Item {
@@ -200,21 +254,13 @@ Item {
         }
     }
 
-    // Corner counter
-    StyledText {
-        anchors {
-            horizontalCenter: parent.horizontalCenter
-            bottom: parent.bottom
-            bottomMargin: 40
-        }
-        text: Translation.tr("Corners hit: %1").arg(root.corners)
-        color: root.accent
-        opacity: root.corners > 0 ? 0.8 : 0
-        font.pixelSize: Appearance.font.pixelSize.large
-        Behavior on opacity {
-            NumberAnimation {
-                duration: 400
-            }
-        }
+    Item {
+        id: burstLayer
+        anchors.fill: parent
+    }
+
+    Component {
+        id: burstComponent
+        ScreensaverCornerBurst {}
     }
 }

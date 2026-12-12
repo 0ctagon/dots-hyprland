@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 import qs.modules.common
 
 /**
@@ -8,6 +9,18 @@ import qs.modules.common
 Item {
     id: root
     property bool active: false
+    property bool aimAtCorner: false // See ScreensaverBounce
+
+    // Corners the bounce cat has hit, kept here so they survive the screensaver waking
+    // and sleeping; cleared on the next lock
+    property list<string> markedCorners: []
+    Connections {
+        target: GlobalStates
+        function onScreenLockedChanged() {
+            if (GlobalStates.screenLocked)
+                root.markedCorners = [];
+        }
+    }
 
     opacity: active ? 1 : 0
     visible: opacity > 0
@@ -40,6 +53,12 @@ Item {
         id: bounceEffect
         ScreensaverBounce {
             speed: Config.options.lock.screensaver.speed
+            aimAtCorner: root.aimAtCorner
+            markedCorners: root.markedCorners
+            onCornerHit: corner => {
+                if (!root.markedCorners.includes(corner))
+                    root.markedCorners = root.markedCorners.concat([corner]);
+            }
         }
     }
 }

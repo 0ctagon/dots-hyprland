@@ -389,7 +389,7 @@ Singleton {
                 property bool materialShapeChars: true
                 property JsonObject screensaver: JsonObject {
                     property bool enable: true
-                    property int delay: 30 // Seconds without input on the lock screen before it starts
+                    property int delay: 3 // Seconds without input on the lock screen before it starts
                     property string effect: "bounce" // Options: "bounce"
                     property real speed: 1.0
                 }

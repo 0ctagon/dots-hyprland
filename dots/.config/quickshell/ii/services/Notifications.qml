@@ -94,6 +94,8 @@ Singleton {
     }
     
     onListChanged: {
+        // Discarded/closed notifications can't stay unread
+        root.unread = Math.min(root.unread, root.list.length);
         // Update latest time for each app
         root.list.forEach((notif) => {
             if (!root.latestTimeForApp[notif.appName] || notif.time > root.latestTimeForApp[notif.appName]) {

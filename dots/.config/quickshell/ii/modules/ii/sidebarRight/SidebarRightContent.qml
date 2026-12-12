@@ -14,6 +14,7 @@ import qs.modules.ii.sidebarRight.quickToggles.classicStyle
 
 import qs.modules.ii.sidebarRight.bluetoothDevices
 import qs.modules.ii.sidebarRight.nightLight
+import qs.modules.ii.sidebarRight.notepad
 import qs.modules.ii.sidebarRight.volumeMixer
 import qs.modules.ii.sidebarRight.wifiNetworks
 
@@ -96,10 +97,36 @@ Item {
                 }
             }
 
-            CenterWidgetGroup {
-                Layout.alignment: Qt.AlignHCenter
+            // Notifications (below the notepad) grow with their count up to the space left by the
+            // notepad's minimum height, then scroll; the notepad takes whatever remains.
+            Item {
+                id: middleArea
                 Layout.fillHeight: true
                 Layout.fillWidth: true
+                readonly property real notepadMinHeight: 200
+
+                NotepadWidget {
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        right: parent.right
+                        bottom: centerWidgetGroup.top
+                        bottomMargin: root.sidebarPadding
+                    }
+                }
+
+                CenterWidgetGroup {
+                    id: centerWidgetGroup
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        bottom: parent.bottom
+                    }
+                    height: Math.max(0, Math.min(desiredHeight, middleArea.height - middleArea.notepadMinHeight - root.sidebarPadding))
+                    Behavior on height {
+                        animation: Appearance.animation.elementMove.numberAnimation.createObject(this)
+                    }
+                }
             }
 
             BottomWidgetGroup {

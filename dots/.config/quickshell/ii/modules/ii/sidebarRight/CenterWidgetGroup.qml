@@ -11,8 +11,12 @@ Rectangle {
     id: root
     radius: Appearance.rounding.normal
     color: Appearance.colors.colLayer1
+    clip: true
+
+    readonly property real desiredHeight: notificationList.desiredHeight + notificationList.anchors.margins * 2
 
     NotificationList {
+        id: notificationList
         anchors.fill: parent
         anchors.margins: 5
     }

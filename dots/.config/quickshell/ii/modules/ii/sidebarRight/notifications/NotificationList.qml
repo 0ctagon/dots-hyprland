@@ -9,13 +9,17 @@ import QtQuick.Layouts
 Item {
     id: root
 
+    // Height needed to show the status row and every notification without scrolling
+    readonly property real desiredHeight: statusRow.implicitHeight
+        + (Notifications.list.length > 0 ? listview.anchors.topMargin + listview.contentHeight : 0)
+
     NotificationListView { // Scrollable window
         id: listview
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.bottom: statusRow.top
-        anchors.bottomMargin: 5
+        anchors.top: statusRow.bottom
+        anchors.bottom: parent.bottom
+        anchors.topMargin: 5
 
         clip: true
         layer.enabled: true
@@ -30,21 +34,12 @@ Item {
         popup: false
     }
 
-    // Placeholder when list is empty
-    PagePlaceholder {
-        shown: Notifications.list.length === 0
-        icon: "notifications_active"
-        description: Translation.tr("Nothing")
-        shape: MaterialShape.Shape.Ghostish
-        descriptionHorizontalAlignment: Text.AlignHCenter
-    }
-
     ButtonGroup {
         id: statusRow
         anchors {
             left: parent.left
             right: parent.right
-            bottom: parent.bottom
+            top: parent.top
         }
 
         NotificationStatusButton {

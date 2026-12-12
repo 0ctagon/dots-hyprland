@@ -2,6 +2,7 @@ import qs.modules.ii.bar.weather
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Bluetooth
 import Quickshell.Services.UPower
 import qs
 import qs.services
@@ -286,40 +287,31 @@ Item { // Bar content region
                         Layout.rightMargin: indicatorsRowLayout.realSpacing - 2
                     }
 
-                    Revealer {
-                        reveal: Audio.sink?.audio?.muted ?? false
-                        // Layout.fillHeight: true
-                        Layout.rightMargin: reveal ? indicatorsRowLayout.realSpacing : 0
-                        Behavior on Layout.rightMargin {
-                            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
-                        }
-                        BarCircle {
-                            icon: "volume_off"
-                            value: 0
-                        }
+                    BarToggleCircle { // Click to mute / unmute
+                        Layout.rightMargin: indicatorsRowLayout.realSpacing
+                        visible: Audio.sink?.audio !== undefined
+                        value: (Audio.sink?.audio?.muted ?? true) ? 0 : 1
+                        icon: (Audio.sink?.audio?.muted ?? true) ? "volume_off" : "volume_up"
+                        onClicked: Audio.toggleMute()
                     }
-                    Revealer {
-                        reveal: Audio.source?.audio?.muted ?? false
-                        // Layout.fillHeight: true
-                        Layout.rightMargin: reveal ? indicatorsRowLayout.realSpacing : 0
-                        Behavior on Layout.rightMargin {
-                            animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
-                        }
-                        BarCircle {
-                            icon: "mic_off"
-                            value: 0
-                        }
+                    BarToggleCircle { // Click to mute / unmute the mic
+                        Layout.rightMargin: indicatorsRowLayout.realSpacing
+                        visible: Audio.source?.audio !== undefined
+                        value: (Audio.source?.audio?.muted ?? true) ? 0 : 1
+                        icon: (Audio.source?.audio?.muted ?? true) ? "mic_off" : "mic"
+                        onClicked: Audio.toggleMicMute()
                     }
                     HyprlandXkbIndicator {
                         Layout.alignment: Qt.AlignVCenter
                         Layout.rightMargin: indicatorsRowLayout.realSpacing
                         color: rightSidebarButton.colText
                     }
-                    BarCircle {
+                    BarToggleCircle { // Click to turn bluetooth on / off
                         Layout.rightMargin: indicatorsRowLayout.realSpacing
                         visible: BluetoothStatus.available
                         value: BluetoothStatus.enabled ? 1 : 0
                         icon: BluetoothStatus.connected ? "bluetooth_connected" : BluetoothStatus.enabled ? "bluetooth" : "bluetooth_disabled"
+                        onClicked: Bluetooth.defaultAdapter.enabled = !BluetoothStatus.enabled
                     }
                     Item {
                         Layout.alignment: Qt.AlignVCenter

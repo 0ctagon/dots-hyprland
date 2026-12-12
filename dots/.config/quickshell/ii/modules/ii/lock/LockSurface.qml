@@ -31,11 +31,40 @@ MouseArea {
     }
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton
+    cursorShape: root.context.screensaverActive ? Qt.BlankCursor : Qt.ArrowCursor
     onPressed: mouse => {
+        root.context.registerActivity();
         forceFieldFocus();
     }
+    // While the screensaver runs, ignore small jitters: wake only after a deliberate move
+    property point wakeAnchor: Qt.point(-1, -1)
     onPositionChanged: mouse => {
+        if (root.context.screensaverActive) {
+            if (wakeAnchor.x < 0) {
+                wakeAnchor = Qt.point(mouse.x, mouse.y);
+                return;
+            }
+            if (Math.hypot(mouse.x - wakeAnchor.x, mouse.y - wakeAnchor.y) < 12)
+                return;
+        }
+        wakeAnchor = Qt.point(-1, -1);
+        root.context.registerActivity();
         forceFieldFocus();
+    }
+
+    // Hide the lock UI while the screensaver runs
+    Connections {
+        target: root.context
+        function onScreensaverActiveChanged() {
+            root.wakeAnchor = Qt.point(-1, -1);
+            root.toolbarScale = root.context.screensaverActive ? 0.9 : 1;
+            root.toolbarOpacity = root.context.screensaverActive ? 0 : 1;
+        }
+    }
+
+    Screensaver {
+        anchors.fill: parent
+        active: root.context.screensaverActive
     }
 
     // Toolbar appearing animation
@@ -62,6 +91,7 @@ MouseArea {
     // Key presses
     property bool ctrlHeld: false
     Keys.onPressed: event => {
+        root.context.registerActivity();
         root.context.resetClearTimer();
         if (event.key === Qt.Key_Control) {
             root.ctrlHeld = true;
@@ -157,6 +187,7 @@ MouseArea {
             }
 
             Keys.onPressed: event => {
+                root.context.registerActivity();
                 root.context.resetClearTimer();
             }
             

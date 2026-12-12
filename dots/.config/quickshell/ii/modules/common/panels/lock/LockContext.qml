@@ -50,7 +50,28 @@ Scope {
         }
     }
 
+    // Screensaver: shared so activity on any monitor wakes every lock surface
+    property bool screensaverActive: false
+    function registerActivity() {
+        root.screensaverActive = false;
+        if (screensaverTimer.running) screensaverTimer.restart();
+    }
+    Timer {
+        id: screensaverTimer
+        interval: Math.max(1, Config.options.lock.screensaver.delay) * 1000
+        running: GlobalStates.screenLocked && Config.options.lock.screensaver.enable
+            && !root.screensaverActive && !root.unlockInProgress
+        onTriggered: root.screensaverActive = true
+    }
+    Connections {
+        target: GlobalStates
+        function onScreenLockedChanged() {
+            root.screensaverActive = false;
+        }
+    }
+
     onCurrentTextChanged: {
+        root.registerActivity();
         if (currentText.length > 0) {
             showFailure = false;
             GlobalStates.screenUnlockFailed = false;

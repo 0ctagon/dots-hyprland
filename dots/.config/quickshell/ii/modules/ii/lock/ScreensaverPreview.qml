@@ -1,0 +1,66 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+
+/**
+ * Shows the lock screen screensaver without locking, to try effects.
+ * `qs -c ii ipc call screensaver preview`; any key, click or mouse move closes it.
+ */
+Scope {
+    id: root
+    property bool shown: false
+
+    IpcHandler {
+        target: "screensaver"
+        function preview(): void {
+            root.shown = true;
+        }
+        function close(): void {
+            root.shown = false;
+        }
+    }
+
+    Variants {
+        model: root.shown ? Quickshell.screens : []
+        delegate: PanelWindow {
+            required property var modelData
+            screen: modelData
+            color: "transparent"
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "quickshell:screensaverPreview"
+            WlrLayershell.layer: WlrLayer.Overlay
+            WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+            anchors {
+                top: true
+                bottom: true
+                left: true
+                right: true
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                focus: true
+                hoverEnabled: true
+                cursorShape: Qt.BlankCursor
+                property point anchor: Qt.point(-1, -1)
+                Keys.onPressed: root.shown = false
+                onPressed: root.shown = false
+                onPositionChanged: mouse => {
+                    if (anchor.x < 0) {
+                        anchor = Qt.point(mouse.x, mouse.y);
+                        return;
+                    }
+                    if (Math.hypot(mouse.x - anchor.x, mouse.y - anchor.y) >= 12)
+                        root.shown = false;
+                }
+                Component.onCompleted: forceActiveFocus()
+
+                Screensaver {
+                    anchors.fill: parent
+                    active: true
+                }
+            }
+        }
+    }
+}

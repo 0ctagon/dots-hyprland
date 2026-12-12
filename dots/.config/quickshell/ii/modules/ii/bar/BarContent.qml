@@ -290,8 +290,15 @@ Item { // Bar content region
                     BarToggleCircle { // Click to mute / unmute
                         Layout.rightMargin: indicatorsRowLayout.realSpacing
                         visible: Audio.sink?.audio !== undefined
-                        value: (Audio.sink?.audio?.muted ?? true) ? 0 : 1
-                        icon: (Audio.sink?.audio?.muted ?? true) ? "volume_off" : "volume_up"
+                        value: (Audio.sink?.audio?.muted ?? true) ? 0 : Math.min(Audio.sink.audio.volume, 1)
+                        icon: {
+                            const audio = Audio.sink?.audio;
+                            if (audio?.muted ?? true) return "volume_off";
+                            const vol = audio.volume;
+                            if (vol < 0.15) return "volume_mute";
+                            if (vol < 0.50) return "volume_down";
+                            return "volume_up";
+                        }
                         onClicked: Audio.toggleMute()
                     }
                     BarToggleCircle { // Click to mute / unmute the mic

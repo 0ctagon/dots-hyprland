@@ -16,7 +16,7 @@ Item {
         anchors.centerIn: parent
         spacing: 3
 
-        BarCircle { // Day: sum of the big holes, clockwise from the top 1, 2, 4, 8, 16. Month: notch at its hour, December at 12
+        BarCircle { // Day: sum of the big holes, clockwise from the top 1, 2, 4, 8, 16
             id: dateCircle
             visible: root.showDate
             Layout.alignment: Qt.AlignVCenter
@@ -36,21 +36,6 @@ Item {
                         y: (dateCircle.implicitSize - height) / 2 + 4.8 * Math.sin(angle)
                         width: counts ? 4.2 : 1.4
                         height: width
-                        radius: width / 2
-                        antialiasing: true
-                        color: "black" // Only the alpha matters
-                    }
-                }
-
-                Item {
-                    anchors.fill: parent
-                    rotation: (root.now.getMonth() + 1) * 30
-
-                    Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: -1 // Open on the edge
-                        width: 2.5
-                        height: 3
                         radius: width / 2
                         antialiasing: true
                         color: "black" // Only the alpha matters

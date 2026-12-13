@@ -10,6 +10,8 @@ Item {
     id: root
     property bool active: false
     property bool aimAtCorner: false // See ScreensaverBounce
+    // Start with three corners marked, to try the finale
+    property bool nearlyWon: false
 
     // Corners the bounce cat has hit, kept here so they survive the screensaver waking
     // and sleeping; cleared on the next lock
@@ -20,6 +22,10 @@ Item {
             if (GlobalStates.screenLocked)
                 root.markedCorners = [];
         }
+    }
+    Component.onCompleted: {
+        if (nearlyWon)
+            root.markedCorners = ["tl", "tr", "bl"];
     }
 
     opacity: active ? 1 : 0

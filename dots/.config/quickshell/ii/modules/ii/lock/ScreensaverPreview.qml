@@ -6,21 +6,30 @@ import Quickshell.Wayland
 /**
  * Shows the lock screen screensaver without locking, to try effects.
  * `qs -c ii ipc call screensaver preview`; any key, click or mouse move closes it.
- * `previewCorner` instead sends the bounce cat straight into a corner.
+ * `previewCorner` instead sends the bounce cat straight into a corner, and `previewFinale`
+ * into the last one of four.
  */
 Scope {
     id: root
     property bool shown: false
     property bool aimAtCorner: false
+    property bool nearlyWon: false
 
     IpcHandler {
         target: "screensaver"
         function preview(): void {
             root.aimAtCorner = false;
+            root.nearlyWon = false;
             root.shown = true;
         }
         function previewCorner(): void {
             root.aimAtCorner = true;
+            root.nearlyWon = false;
+            root.shown = true;
+        }
+        function previewFinale(): void {
+            root.aimAtCorner = true;
+            root.nearlyWon = true;
             root.shown = true;
         }
         function close(): void {
@@ -67,6 +76,7 @@ Scope {
                     anchors.fill: parent
                     active: true
                     aimAtCorner: root.aimAtCorner
+                    nearlyWon: root.nearlyWon
                 }
             }
         }

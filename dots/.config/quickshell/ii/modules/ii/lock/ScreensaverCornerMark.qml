@@ -3,36 +3,33 @@ import QtQuick.Effects
 import QtQuick.Shapes
 
 /**
- * Glow on the screen edges around a corner the bounce screensaver's cat has hit.
- * celebrate() sends a rainbow frame racing along every edge from the corner, then pulls it
- * back into the corner while it fades to restColor. It stays there, flush with both edges
- * and fading out along them.
- * pulse() makes it flare briefly. Fills its parent.
+ * Rainbow glow on the screen edges around a corner the bounce screensaver's cat has hit:
+ * a piece of the finale's frame, with the same gradient turned by the same spin.
+ * celebrate() sends it racing along every edge from the corner, then pulls it back into
+ * the corner. It stays there, flush with both edges and fading out along them.
+ * Fills its parent.
  */
 Item {
     id: root
 
     property string corner: "tl" // "tl", "tr", "bl" or "br"
     property bool lit: false
-    property color restColor: "#db3636"
+    // Shared with the finale's frame, so the pieces line up
+    property real spin: 0
+    required property list<color> colors
 
     readonly property real cornerX: corner.endsWith("r") ? width : 0
     readonly property real cornerY: corner.startsWith("b") ? height : 0
     readonly property real diagonal: Math.hypot(width, height)
 
-    readonly property real restReach: 420
-    readonly property real restThickness: 9
+    property real restReach: 150
+    readonly property real restThickness: 4
 
     // How far from the corner the frame shows, and how thick it is
     property real reach: restReach
     property real thickness: restThickness
-    property real spin: 0
-    property real flare: 0 // pulse(), 1 to 0
-    // From rainbow (0) to restColor (1)
-    property real settle: 1
-    function tinted(c) {
-        return Qt.tint(c, Qt.rgba(restColor.r, restColor.g, restColor.b, settle));
-    }
+    // Extra spin while celebrating, a whole number of turns so it ends lined up
+    property real boost: 0
 
     anchors.fill: parent
     visible: lit
@@ -41,32 +38,20 @@ Item {
         celebration.restart();
     }
 
-    function pulse() {
-        if (lit && !celebration.running)
-            flareAnim.restart();
-    }
-
     // Frame along the screen edges. Drawn hidden, shown through the mask
     Shape {
         id: frame
         anchors.fill: parent
         visible: false
         preferredRendererType: Shape.CurveRenderer
-        readonly property real t: root.thickness + root.flare * 6
         ShapePath {
             strokeWidth: -1
             fillRule: ShapePath.OddEvenFill
-            fillGradient: ConicalGradient {
+            fillGradient: ScreensaverRainbowGradient {
+                colors: root.colors
                 centerX: root.width / 2
                 centerY: root.height / 2
-                angle: root.spin
-                GradientStop { position: 0.0; color: root.tinted("#ff3b5c") }
-                GradientStop { position: 0.17; color: root.tinted("#ffae1f") }
-                GradientStop { position: 0.33; color: root.tinted("#f4ff3b") }
-                GradientStop { position: 0.5; color: root.tinted("#3bff8a") }
-                GradientStop { position: 0.67; color: root.tinted("#2ed8ff") }
-                GradientStop { position: 0.83; color: root.tinted("#a24bff") }
-                GradientStop { position: 1.0; color: root.tinted("#ff3b5c") }
+                angle: root.spin + root.boost
             }
             // Outer edge
             startX: 0; startY: 0
@@ -75,11 +60,11 @@ Item {
             PathLine { x: 0; y: root.height }
             PathLine { x: 0; y: 0 }
             // Inner edge
-            PathMove { x: frame.t; y: frame.t }
-            PathLine { x: root.width - frame.t; y: frame.t }
-            PathLine { x: root.width - frame.t; y: root.height - frame.t }
-            PathLine { x: frame.t; y: root.height - frame.t }
-            PathLine { x: frame.t; y: frame.t }
+            PathMove { x: root.thickness; y: root.thickness }
+            PathLine { x: root.width - root.thickness; y: root.thickness }
+            PathLine { x: root.width - root.thickness; y: root.height - root.thickness }
+            PathLine { x: root.thickness; y: root.height - root.thickness }
+            PathLine { x: root.thickness; y: root.thickness }
         }
     }
 
@@ -119,9 +104,9 @@ Item {
         maskThresholdMin: 0.5
         maskSpreadAtMin: 1
         blurEnabled: true
-        blurMax: 64
+        blurMax: 32
         blur: 1
-        brightness: 0.25 + root.flare * 0.3
+        brightness: 0.25
         saturation: 0.3
     }
     MultiEffect {
@@ -131,31 +116,10 @@ Item {
         maskSource: mask
         maskThresholdMin: 0.5
         maskSpreadAtMin: 1
-        brightness: root.flare * 0.4
-    }
-
-    NumberAnimation {
-        id: flareAnim
-        target: root
-        property: "flare"
-        from: 1
-        to: 0
-        duration: 450
-        easing.type: Easing.OutQuad
     }
 
     SequentialAnimation {
         id: celebration
-        PropertyAction {
-            target: root
-            property: "flare"
-            value: 0
-        }
-        PropertyAction {
-            target: root
-            property: "settle"
-            value: 0
-        }
         ParallelAnimation {
             NumberAnimation {
                 target: root
@@ -176,9 +140,9 @@ Item {
             }
             NumberAnimation {
                 target: root
-                property: "spin"
+                property: "boost"
                 from: 0
-                to: 900
+                to: 720
                 duration: 2600
                 easing.type: Easing.OutQuad
             }
@@ -199,13 +163,6 @@ Item {
                         target: root
                         property: "thickness"
                         to: root.restThickness
-                        duration: 1500
-                        easing.type: Easing.InOutCubic
-                    }
-                    NumberAnimation {
-                        target: root
-                        property: "settle"
-                        to: 1
                         duration: 1500
                         easing.type: Easing.InOutCubic
                     }

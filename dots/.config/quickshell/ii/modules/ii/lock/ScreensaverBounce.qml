@@ -6,8 +6,8 @@ import QtQuick
  * Every wall hit slams the paws, draws a red impact mark like the cat's own hit marks, and
  * leaves a thin line of paint on the edge where the cat touched.
  * A corner hit (a few pixels of mercy) is a hit on both walls, with bigger impact marks. It
- * also sets off a burst and a rainbow celebration, resets the speed, and leaves a small
- * rainbow glow in that corner: a piece of the finale's frame. The parent keeps which corners
+ * also sets off a burst and a rainbow celebration, resets the speed, wipes all the paint, and
+ * leaves a small rainbow glow in that corner: a piece of the finale's frame. The parent keeps which corners
  * are marked, so they last the whole lock. Marking all four corners plays the finale.
  */
 Item {
@@ -207,7 +207,7 @@ Item {
             return;
         // Paw lines are longer than the ear's or the sides'
         for (const span of spans) {
-            const length = span[1] - span[0] + (wall === "bottom" ? 40 + Math.random() * 40 : 16 + Math.random() * 16);
+            const length = span[1] - span[0] + (wall === "bottom" ? 24 + Math.random() * 24 : 16 + Math.random() * 16);
             spawnSplash(wall, (span[0] + span[1]) / 2, length, paint);
         }
     }
@@ -246,14 +246,11 @@ Item {
         return Math.abs(middle - end) - length / 2 < glowReach;
     }
 
-    // Paint under a newly lit corner's glow goes away
-    function clearCorner(corner) {
-        splashes = splashes.filter(splash => {
-            if (!inCorner(corner, splash.wall, splash.middle, splash.length))
-                return true;
+    // A corner hit wipes all the paint; the corner glows stay
+    function clearSplashes() {
+        for (const splash of splashes)
             splash.fadeOut();
-            return false;
-        });
+        splashes = [];
     }
 
     function celebrate() {
@@ -267,7 +264,7 @@ Item {
         pace = 1;
         currentPace = 1;
         cornerHit(key);
-        clearCorner(key);
+        clearSplashes();
         marks.itemAt(corners.indexOf(key)).celebrate();
         if (allCorners && !wasWon) {
             finale.play();

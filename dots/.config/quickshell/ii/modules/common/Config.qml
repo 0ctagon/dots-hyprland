@@ -291,6 +291,8 @@ Singleton {
                 property int full: 101
                 property bool automaticSuspend: true
                 property int suspend: 3
+                // Notify at 10/5/1% for Bluetooth mice, headphones... (see PeripheralBattery)
+                property bool peripheralNotify: true
             }
 
             property JsonObject calendar: JsonObject {

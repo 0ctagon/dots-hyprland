@@ -55,6 +55,16 @@ ApplicationWindow {
             component: "modules/settings/DisplayConfig.qml"
         },
         {
+            name: Translation.tr("Input"),
+            icon: "keyboard",
+            component: "modules/settings/InputConfig.qml"
+        },
+        {
+            name: Translation.tr("Startup"),
+            icon: "rocket_launch",
+            component: "modules/settings/StartupConfig.qml"
+        },
+        {
             name: Translation.tr("Services"),
             icon: "settings",
             component: "modules/settings/ServicesConfig.qml"
@@ -208,27 +218,54 @@ ApplicationWindow {
                         }
                     }
 
-                    NavigationRailTabArray {
-                        currentIndex: root.currentPage
-                        expanded: navRail.expanded
-                        Repeater {
-                            model: root.pages
-                            NavigationRailButton {
-                                required property var index
-                                required property var modelData
-                                toggled: root.currentPage === index
-                                onPressed: root.currentPage = index;
-                                expanded: navRail.expanded
-                                buttonIcon: modelData.icon
-                                buttonIconRotation: modelData.iconRotation || 0
-                                buttonText: modelData.name
-                                showToggledHighlight: false
+                    StyledFlickable { // Scrolls the tabs when the window is too short for all of them
+                        id: navFlickable
+                        Layout.fillHeight: true
+                        Layout.topMargin: 25
+                        // Collapsed labels are wider than the rail: pad the clip area so they aren't cut
+                        readonly property real sidePad: 16
+                        Layout.leftMargin: -sidePad
+                        implicitWidth: navTabs.implicitWidth + 2 * sidePad
+                        contentWidth: width
+                        contentHeight: navTabs.implicitHeight
+                        clip: true
+                        ScrollBar.vertical: null
+
+                        // Keep the selected tab visible when switching with the keyboard
+                        Connections {
+                            target: root
+                            function onCurrentPageChanged() {
+                                const itemHeight = 56;
+                                const top = root.currentPage * itemHeight;
+                                if (top < navFlickable.contentY)
+                                    navFlickable.contentY = top;
+                                else if (top + itemHeight > navFlickable.contentY + navFlickable.height)
+                                    navFlickable.contentY = top + itemHeight - navFlickable.height;
                             }
                         }
-                    }
 
-                    Item {
-                        Layout.fillHeight: true
+                        NavigationRailTabArray {
+                            id: navTabs
+                            x: navFlickable.sidePad
+                            width: navFlickable.width - 2 * navFlickable.sidePad
+                            Layout.topMargin: 0
+                            currentIndex: root.currentPage
+                            expanded: navRail.expanded
+                            Repeater {
+                                model: root.pages
+                                NavigationRailButton {
+                                    required property var index
+                                    required property var modelData
+                                    toggled: root.currentPage === index
+                                    onPressed: root.currentPage = index;
+                                    expanded: navRail.expanded
+                                    buttonIcon: modelData.icon
+                                    buttonIconRotation: modelData.iconRotation || 0
+                                    buttonText: modelData.name
+                                    showToggledHighlight: false
+                                }
+                            }
+                        }
                     }
                 }
             }

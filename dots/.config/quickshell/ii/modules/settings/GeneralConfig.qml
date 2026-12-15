@@ -127,6 +127,105 @@ ContentPage {
                 }
             }
         }
+        ConfigSwitch {
+            buttonIcon: "headphones"
+            text: Translation.tr("Notify when an accessory is low (10%, 5%, 1%)")
+            checked: Config.options.battery.peripheralNotify
+            onCheckedChanged: {
+                Config.options.battery.peripheralNotify = checked;
+            }
+            StyledToolTip {
+                text: Translation.tr("Bluetooth/USB mice, keyboards, headphones, controllers...")
+            }
+        }
+    }
+
+    ContentSection {
+        id: idleSection
+        icon: "bedtime"
+        title: Translation.tr("Idle")
+
+        // Timeouts live in hypridle.conf; read from there, written back, then hypridle is restarted
+        readonly property string scriptPath: Quickshell.shellPath("scripts/hyprland/hypridle_configurator.py")
+        readonly property string confPath: FileUtils.trimFileProtocol(`${Directories.config}/hypr/hypridle.conf`)
+        property var timeouts: null
+        property var pending: ({})
+
+        Component.onCompleted: idleDumpProc.running = true
+        // Closing the window before the debounce fires would drop the change
+        Component.onDestruction: if (idleWriteTimer.running) flush()
+
+        function setMinutes(name, minutes) {
+            let p = Object.assign({}, idleSection.pending);
+            p[name] = Math.max(0, minutes) * 60;
+            idleSection.pending = p;
+            idleWriteTimer.restart();
+        }
+
+        function flush() {
+            idleWriteTimer.stop();
+            const flags = { lock: "--lock", screenOff: "--screen-off", suspend: "--suspend" };
+            let args = [idleSection.scriptPath, "--file", idleSection.confPath];
+            for (const name in idleSection.pending)
+                args.push(flags[name], String(idleSection.pending[name]));
+            idleSection.pending = {};
+            const quoted = args.map(a => `'${StringUtils.shellSingleQuoteEscape(a)}'`).join(" ");
+            // hypridle doesn't watch its config: restart it, but only if it runs (it may be off in Startup)
+            Quickshell.execDetached(["bash", "-c", `python3 ${quoted} && pkill -x hypridle && setsid -f hypridle >/dev/null 2>&1`]);
+        }
+
+        Process {
+            id: idleDumpProc
+            command: ["python3", idleSection.scriptPath, "--file", idleSection.confPath, "--dump"]
+            stdout: StdioCollector {
+                onStreamFinished: {
+                    try {
+                        idleSection.timeouts = JSON.parse(text);
+                    } catch (e) {
+                        console.warn("[Idle] Couldn't read hypridle.conf:", e);
+                    }
+                }
+            }
+        }
+        Timer {
+            id: idleWriteTimer
+            interval: 800
+            onTriggered: idleSection.flush()
+        }
+
+        NoticeBox {
+            Layout.fillWidth: true
+            materialIcon: "info"
+            text: Translation.tr("Minutes of inactivity before each step. 0 turns it off.")
+        }
+
+        // Created once values are read, so the spin boxes start with them
+        Loader {
+            Layout.fillWidth: true
+            active: idleSection.timeouts !== null
+            sourceComponent: ColumnLayout {
+                spacing: 2
+                Repeater {
+                    model: [
+                        { name: "lock", icon: "lock_clock", text: Translation.tr("Lock screen after") },
+                        { name: "screenOff", icon: "monitor", text: Translation.tr("Turn screen off after") },
+                        { name: "suspend", icon: "bedtime", text: Translation.tr("Suspend after") }
+                    ]
+                    delegate: ConfigSpinBox {
+                        required property var modelData
+                        property bool ready: false
+                        icon: modelData.icon
+                        text: modelData.text
+                        value: Math.round(idleSection.timeouts[modelData.name] / 60)
+                        from: 0
+                        to: 600
+                        stepSize: 1
+                        Component.onCompleted: ready = true
+                        onValueChanged: if (ready) idleSection.setMinutes(modelData.name, value)
+                    }
+                }
+            }
+        }
     }
 
     ContentSection {

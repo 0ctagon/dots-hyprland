@@ -9,6 +9,7 @@ import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
 import Quickshell
+import Quickshell.Widgets
 import Quickshell.Hyprland
 
 ButtonMouseArea {
@@ -219,8 +220,15 @@ ButtonMouseArea {
                     property var biggestWindow: wsModel.biggestWindow[index]
                     property var mainAppIconSource: Quickshell.iconPath(AppSearch.guessIcon(biggestWindow?.class), "image-missing")
 
-                    AppIcon {
+                    // Icon drawn slightly bigger than its box and cropped by the
+                    // circle mask, so it fills the circle. IconImage (not
+                    // Kirigami's AppIcon) to render at each screen's own scale.
+                    Item {
                         id: appIcon
+                        property real implicitSize: NumberUtils.roundToEven(root.workspaceIconSize)
+                        implicitWidth: implicitSize
+                        implicitHeight: implicitSize
+                        clip: true
                         property real cornerMargin: (!root.superPressAndHeld && Config.options?.bar.workspaces.showAppIcons && wsApp.biggestWindow) ? (root.workspaceButtonWidth - root.workspaceIconSize) / 2 : root.workspaceIconMarginShrinked
                         anchors {
                             bottom: parent.bottom
@@ -229,11 +237,13 @@ ButtonMouseArea {
                             rightMargin: (parent.implicitWidth - root.workspaceButtonWidth) / 2 + cornerMargin
                         }
 
-                        animated: !wsApp.biggestWindow // Prevent the "image-missing" icon
                         visible: false // Prevent dupe: the colorizer already copies the icon
 
-                        source: wsApp.mainAppIconSource
-                        implicitSize: NumberUtils.roundToEven(root.workspaceIconSize)
+                        IconImage {
+                            anchors.centerIn: parent
+                            source: wsApp.mainAppIconSource
+                            implicitSize: appIcon.implicitSize * 1.25
+                        }
 
                         Behavior on opacity {
                             animation: Appearance.animation.elementMoveFast.numberAnimation.createObject(this)
